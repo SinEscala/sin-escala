@@ -1,0 +1,25 @@
+{
+  "name": "Sin Escala — Personal",
+  "short_name": "Sin Escala Staff",
+  "description": "Portal exclusivo de personal — Sin Escala Rent a Car",
+  "start_url": "./personal.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2849",
+  "theme_color": "#1B2849",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
