@@ -220,6 +220,118 @@
       font-size: 14px;
       font-weight: 600;
     }
+
+    /* ==================== CÁMARA GUIADA DE RETORNO (5 FOTOS EN TIEMPO REAL) ==================== */
+    #pwa-ret-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0B1220;
+      z-index: 10050;
+      display: none;
+      flex-direction: column;
+    }
+    #pwa-ret-overlay.open { display: flex; }
+    .pwa-ret-banner {
+      background: linear-gradient(90deg, #F05A24, #D64916);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .pwa-ret-step {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+    .pwa-ret-part {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1.05;
+      margin: 2px 0;
+    }
+    .pwa-ret-hint {
+      font-size: 13px;
+      opacity: 0.95;
+    }
+    .pwa-ret-stage {
+      position: relative;
+      flex: 1;
+      background: #000000;
+      overflow: hidden;
+    }
+    #pwa-ret-video, #pwa-ret-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #pwa-ret-preview {
+      object-fit: contain;
+      background: #0B1220;
+      display: none;
+    }
+    .pwa-ret-guide {
+      position: absolute;
+      inset: 14px;
+      border: 2px dashed rgba(255, 255, 255, 0.72);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+    .pwa-ret-controls {
+      background: #1B2849;
+      padding: 14px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .pwa-ret-dots {
+      display: flex;
+      gap: 8px;
+    }
+    .pwa-ret-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      color: #CBD7EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pwa-ret-dot.current { background: #F05A24; color: #FFFFFF; transform: scale(1.12); }
+    .pwa-ret-dot.done { background: #16A34A; color: #FFFFFF; }
+    .pwa-shutter {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 5px solid #F05A24;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(240, 90, 36, 0.35);
+    }
+    .pwa-shutter:active { transform: scale(0.93); }
+    .pwa-ret-confirm-row {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      gap: 10px;
+    }
+    .pwa-ret-act {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+    }
   </style>
 </head>
 <body>
@@ -251,6 +363,38 @@
     </div>
     <div class="pwa-qr-bottom" id="pwa-qr-hint">Apunta la cámara al código QR en mostrador</div>
     <canvas id="pwa-qr-canvas" style="display:none;"></canvas>
+  </div>
+
+  <!-- CÁMARA GUIADA DE RETORNO EN TIEMPO REAL (5 FOTOS) -->
+  <div id="pwa-ret-overlay">
+    <div class="pwa-qr-top">
+      <div class="pwa-qr-title" id="pwa-ret-header">Retorno de Vehículo</div>
+      <div style="display:flex;gap:8px;">
+        <button id="pwa-ret-torch" class="pwa-qr-btn" style="display:none;" onclick="alternarLinternaRetPWA()">Linterna</button>
+        <button id="pwa-ret-close" class="pwa-qr-btn" onclick="cerrarCamaraRetPWA(true)">✕ Cerrar</button>
+      </div>
+    </div>
+    <div class="pwa-ret-banner">
+      <div class="pwa-ret-step" id="pwa-ret-step-txt">FOTO 1 DE 5</div>
+      <div class="pwa-ret-part" id="pwa-ret-part-txt">FOTO FRONTAL</div>
+      <div class="pwa-ret-hint" id="pwa-ret-hint-txt"></div>
+    </div>
+    <div class="pwa-ret-stage">
+      <video id="pwa-ret-video" playsinline autoplay muted></video>
+      <img id="pwa-ret-preview" alt="" />
+      <div class="pwa-ret-guide" id="pwa-ret-guide"></div>
+    </div>
+    <div class="pwa-ret-controls">
+      <div class="pwa-ret-dots" id="pwa-ret-dots"></div>
+      <div id="pwa-ret-shutter-wrap">
+        <button type="button" class="pwa-shutter" onclick="capturarFotoRetPWA()" aria-label="Capturar"></button>
+      </div>
+      <div id="pwa-ret-confirm-row" class="pwa-ret-confirm-row">
+        <button type="button" class="pwa-ret-act" id="pwa-ret-btn-retake" style="background:rgba(255,255,255,0.16);color:#FFFFFF;" onclick="repetirFotoRetPWA()">Repetir</button>
+        <button type="button" class="pwa-ret-act" id="pwa-ret-btn-ok" style="background:#16A34A;color:#FFFFFF;" onclick="confirmarFotoRetPWA()">Siguiente</button>
+      </div>
+    </div>
+    <canvas id="pwa-ret-canvas" style="display:none;"></canvas>
   </div>
 
   <iframe
@@ -303,6 +447,16 @@
         abrirEscanerPWA();
       } else if (data.type === 'SE_CLOSE_QR_SCANNER') {
         cerrarEscanerPWA(false);
+      } else if (data.type === 'SE_OPEN_RETURN_CAM') {
+        retPwaRequester = event.source;
+        retPwaLang = (data.lang === 'en') ? 'en' : 'es';
+        retPwaSteps = Array.isArray(data.steps) ? data.steps : [];
+        retPwaIdx = Number(data.startStep || 0);
+        retPwaSingle = !!data.singleMode;
+        try { retPwaRequester.postMessage({ type: 'SE_RETURN_CAM_ACK' }, '*'); } catch (e) {}
+        abrirCamaraRetPWA();
+      } else if (data.type === 'SE_CLOSE_RETURN_CAM') {
+        cerrarCamaraRetPWA(false);
       }
     });
 
@@ -468,6 +622,207 @@
 
       if (notificarCierre && pwaRequester) {
         try { pwaRequester.postMessage({ type: 'SE_QR_CLOSED' }, '*'); } catch (e) {}
+      }
+    }
+
+    // ==================== PUENTE CÁMARA GUIADA DE RETORNO (5 FOTOS) ====================
+    let retPwaStream = null;
+    let retPwaRequester = null;
+    let retPwaLang = 'es';
+    let retPwaSteps = [];
+    let retPwaIdx = 0;
+    let retPwaSingle = false;
+    let retPwaTorchOn = false;
+    let retPwaTempData = '';
+
+    async function abrirCamaraRetPWA() {
+      cerrarCamaraRetPWA(false);
+      const esEn = (retPwaLang === 'en');
+      document.getElementById('pwa-ret-header').textContent = esEn ? 'Vehicle Return' : 'Retorno de Vehículo';
+      document.getElementById('pwa-ret-torch').textContent = esEn ? 'Flash' : 'Linterna';
+      document.getElementById('pwa-ret-close').textContent = esEn ? '✕ Close' : '✕ Cerrar';
+      document.getElementById('pwa-ret-btn-retake').textContent = esEn ? 'Retake' : 'Repetir';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        notificarErrorRetPWA(esEn ? 'Live camera is not supported on this browser.' : 'Este navegador no permite acceso a la cámara en tiempo real.');
+        return;
+      }
+
+      const intentos = [
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: 'environment' }, audio: false },
+        { video: true, audio: false }
+      ];
+
+      let stream = null;
+      for (let i = 0; i < intentos.length; i++) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(intentos[i]);
+          if (stream) break;
+        } catch (e) {}
+      }
+
+      if (!stream) {
+        notificarErrorRetPWA(esEn
+          ? 'Camera permission was denied. Please allow camera access in your browser.'
+          : 'Se denegó el permiso de cámara. Permite el acceso a la cámara en tu navegador.');
+        return;
+      }
+
+      retPwaStream = stream;
+      retPwaTorchOn = false;
+      retPwaTempData = '';
+
+      const btnTorch = document.getElementById('pwa-ret-torch');
+      btnTorch.style.display = 'none';
+      btnTorch.classList.remove('torch-on');
+      try {
+        const track = stream.getVideoTracks()[0];
+        if (track && typeof track.getCapabilities === 'function') {
+          const caps = track.getCapabilities();
+          if (caps && caps.torch) btnTorch.style.display = 'inline-block';
+        }
+      } catch (e) {}
+
+      const video = document.getElementById('pwa-ret-video');
+      video.srcObject = stream;
+      video.setAttribute('playsinline', 'true');
+      video.muted = true;
+      try {
+        await video.play();
+      } catch (e) {
+        cerrarCamaraRetPWA(false);
+        notificarErrorRetPWA(esEn ? 'Could not start live video.' : 'No se pudo iniciar el video en vivo.');
+        return;
+      }
+
+      actualizarHUDRetPWA();
+      document.getElementById('pwa-ret-overlay').classList.add('open');
+    }
+
+    function actualizarHUDRetPWA() {
+      const paso = retPwaSteps[retPwaIdx] || { stepText: '', title: '', hint: '' };
+      document.getElementById('pwa-ret-step-txt').textContent = paso.stepText || '';
+      document.getElementById('pwa-ret-part-txt').textContent = paso.title || '';
+      document.getElementById('pwa-ret-hint-txt').textContent = paso.hint || '';
+
+      document.getElementById('pwa-ret-video').style.display = 'block';
+      document.getElementById('pwa-ret-guide').style.display = 'block';
+      document.getElementById('pwa-ret-preview').style.display = 'none';
+      document.getElementById('pwa-ret-shutter-wrap').style.display = 'block';
+      document.getElementById('pwa-ret-confirm-row').style.display = 'none';
+
+      document.getElementById('pwa-ret-dots').innerHTML = retPwaSteps.map((p, i) => {
+        let cls = 'pwa-ret-dot';
+        if (i === retPwaIdx) cls += ' current';
+        else if (p.done) cls += ' done';
+        return '<div class="' + cls + '">' + (i + 1) + '</div>';
+      }).join('');
+    }
+
+    function capturarFotoRetPWA() {
+      const video = document.getElementById('pwa-ret-video');
+      if (!video || !video.videoWidth || !video.videoHeight) return;
+
+      const canvas = document.getElementById('pwa-ret-canvas');
+      const ctx = canvas.getContext('2d');
+      const intentos = [
+        { maxW: 540, q: 0.72 },
+        { maxW: 460, q: 0.60 },
+        { maxW: 380, q: 0.52 },
+        { maxW: 320, q: 0.45 }
+      ];
+      let dataUrl = '';
+      for (let i = 0; i < intentos.length; i++) {
+        const escala = Math.min(1, intentos[i].maxW / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.max(1, Math.round(video.videoWidth * escala));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * escala));
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        dataUrl = canvas.toDataURL('image/jpeg', intentos[i].q);
+        if (dataUrl.length <= 35000) break;
+      }
+
+      retPwaTempData = dataUrl;
+      const prev = document.getElementById('pwa-ret-preview');
+      prev.src = dataUrl;
+      prev.style.display = 'block';
+      video.style.display = 'none';
+      document.getElementById('pwa-ret-guide').style.display = 'none';
+      document.getElementById('pwa-ret-shutter-wrap').style.display = 'none';
+      document.getElementById('pwa-ret-confirm-row').style.display = 'flex';
+
+      const esEn = (retPwaLang === 'en');
+      const haySig = retPwaSteps.findIndex((p, i) => i > retPwaIdx && !p.done) !== -1;
+      document.getElementById('pwa-ret-btn-ok').textContent = (retPwaSingle || !haySig)
+        ? (esEn ? 'Finish' : 'Finalizar')
+        : (esEn ? 'Next' : 'Siguiente');
+    }
+
+    function repetirFotoRetPWA() {
+      retPwaTempData = '';
+      actualizarHUDRetPWA();
+    }
+
+    function confirmarFotoRetPWA() {
+      if (!retPwaTempData) return;
+      const paso = retPwaSteps[retPwaIdx];
+      if (paso) {
+        paso.done = true;
+        try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+        if (retPwaRequester) {
+          try {
+            retPwaRequester.postMessage({ type: 'SE_RETURN_PHOTO', stepKey: paso.key, dataUrl: retPwaTempData }, '*');
+          } catch (e) {}
+        }
+      }
+      retPwaTempData = '';
+
+      if (retPwaSingle) {
+        cerrarCamaraRetPWA(true);
+        return;
+      }
+
+      const sig = retPwaSteps.findIndex((p, i) => i > retPwaIdx && !p.done);
+      if (sig !== -1) {
+        retPwaIdx = sig;
+        actualizarHUDRetPWA();
+      } else {
+        const pend = retPwaSteps.findIndex(p => !p.done);
+        if (pend !== -1) {
+          retPwaIdx = pend;
+          actualizarHUDRetPWA();
+        } else {
+          cerrarCamaraRetPWA(true);
+        }
+      }
+    }
+
+    async function alternarLinternaRetPWA() {
+      if (!retPwaStream) return;
+      try {
+        const track = retPwaStream.getVideoTracks()[0];
+        retPwaTorchOn = !retPwaTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: retPwaTorchOn }] });
+        document.getElementById('pwa-ret-torch').classList.toggle('torch-on', retPwaTorchOn);
+      } catch (e) {}
+    }
+
+    function notificarErrorRetPWA(msg) {
+      if (retPwaRequester) {
+        try { retPwaRequester.postMessage({ type: 'SE_RETURN_CAM_ERROR', message: msg }, '*'); } catch (e) {}
+      }
+    }
+
+    function cerrarCamaraRetPWA(notificarCierre) {
+      if (retPwaStream) {
+        try { retPwaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        retPwaStream = null;
+      }
+      const video = document.getElementById('pwa-ret-video');
+      if (video) { try { video.srcObject = null; } catch (e) {} }
+      document.getElementById('pwa-ret-overlay').classList.remove('open');
+      if (notificarCierre && retPwaRequester) {
+        try { retPwaRequester.postMessage({ type: 'SE_RETURN_CAM_CLOSED' }, '*'); } catch (e) {}
       }
     }
 
