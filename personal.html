@@ -13,6 +13,14 @@
   <link rel="apple-touch-icon" href="icon-512.png" />
   <title>Sin Escala Rent a Car — Personal</title>
   <style>
+    @font-face {
+      font-family: 'BahnschriftWeb';
+      src: local('Bahnschrift'),
+           url('./bahnschrift.ttf') format('truetype');
+      font-weight: 300 700;
+      font-stretch: 75% 100%;
+      font-display: swap;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -22,7 +30,7 @@
       height: 100dvh;
       background: #1B2849;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "BahnschriftWeb", "Bahnschrift", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #splash {
       position: fixed;
@@ -154,6 +162,7 @@
     // Abre siempre el Portal Exclusivo de Personal
     const destino = new URL(APPS_SCRIPT_URL);
     destino.searchParams.set('portal', 'personal');
+    try { destino.searchParams.set('pwaBase', new URL('./', window.location.href).href); } catch (e) {}
 
     const frame = document.getElementById('app-frame');
     const splash = document.getElementById('splash');
