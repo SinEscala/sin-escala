@@ -14,6 +14,14 @@
   <title>Sin Escala Rent a Car</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
+    @font-face {
+      font-family: 'BahnschriftWeb';
+      src: local('Bahnschrift'),
+           url('./bahnschrift.ttf') format('truetype');
+      font-weight: 300 700;
+      font-stretch: 75% 100%;
+      font-display: swap;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -23,7 +31,7 @@
       height: 100dvh;
       background: #263763;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "BahnschriftWeb", "Bahnschrift", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     #splash {
       position: fixed;
@@ -263,6 +271,7 @@
     const destino = new URL(APPS_SCRIPT_URL);
     if (params.get('qr')) destino.searchParams.set('qr', params.get('qr'));
     if (params.get('portal')) destino.searchParams.set('portal', params.get('portal'));
+    try { destino.searchParams.set('pwaBase', new URL('./', window.location.href).href); } catch (e) {}
 
     const frame = document.getElementById('app-frame');
     const splash = document.getElementById('splash');
